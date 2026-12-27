@@ -22,7 +22,7 @@ MIN_SIZES = 3            # меньше стольких размеров в н�
 LABEL_LOW = "malo"       # исключить из рекламы
 LABEL_OK = "ok"          # оставить
 COL_ID = "g:id"                    # названия колонок = названия элементов в Mergado
-COL_LABEL = "g:custom_label_0"
+COL_LABEL = "internal_label"       # не custom_label: те Meta отправляет на проверку правил
 
 # Защита от сбоя фида: при срабатывании остаётся прошлый labels.csv
 MIN_KEEP = 0.3           # товаров стало меньше 30% от прошлого раза
@@ -98,7 +98,8 @@ def read_old(path):
     if not os.path.exists(path):
         return {}
     with open(path, encoding="utf-8", newline="") as f:
-        return {r[COL_ID]: r[COL_LABEL] for r in csv.DictReader(f)}
+        # по порядку колонок: название поля метки могло смениться
+        return {r[0]: r[1] for r in list(csv.reader(f))[1:] if len(r) == 2}
 
 
 def check(items, colours, old):

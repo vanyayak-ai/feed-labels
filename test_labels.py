@@ -89,6 +89,17 @@ class Protection(unittest.TestCase):
         self.assertEqual(self.run_feed(feed(*self.full(10))), 0)
         self.assertEqual(self.run_feed(feed(*self.full(5))), 0)
 
+    def test_reads_old_column_name(self):
+        self.assertEqual(self.run_feed(feed(*self.full(10))), 0)
+        body = self.saved().split("\n", 1)
+        self.assertEqual(body[0], "g:id,internal_label")
+        with open(self.out, "w") as f:
+            f.write("g:id,g:custom_label_0\n" + body[1])
+        self.assertEqual(len(L.read_old(self.out)), 60)
+        self.assertEqual(self.run_feed(feed(*self.full(2))), 1)
+        self.assertEqual(self.run_feed(feed(*self.full(10))), 0)
+        self.assertEqual(self.saved().split("\n")[0], "g:id,internal_label")
+
     def test_force(self):
         self.assertEqual(self.run_feed(feed(*self.full(10))), 0)
         self.assertEqual(self.run_feed(feed(*self.full(2)), "--force"), 0)
